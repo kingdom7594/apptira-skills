@@ -1,0 +1,38 @@
+name: Validate repository content
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check required files
+        run: |
+          test -f LICENSE
+          test -f README.md
+          test -f mcp/server.json
+          test -f skills/apptira-market-pulse/SKILL.md
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          skill = Path('skills/apptira-market-pulse/SKILL.md').read_text()
+          assert skill.startswith('---\n'), 'SKILL.md must start with frontmatter'
+          fm = skill.split('---', 2)[1]
+          assert re.search(r'^name:\s*apptira-market-pulse\s*$', fm, re.M), 'skill name missing'
+          assert re.search(r'^description:\s*\S+', fm, re.M), 'skill description missing'
+          manifest = json.loads(Path('mcp/server.json').read_text())
+          assert manifest['name'] == 'io.github.kingdom7594/apptira'
+          assert manifest['remotes'][0]['type'] == 'streamable-http'
+          assert manifest['remotes'][0]['url'] == 'https://apptira.com/mcp'
+          print('content checks passed')
+          PY
+      - name: Secret scan
+        run: |
+          if grep -RInE '(ghp_|github_pat_|sk-[A-Za-z0-9]|AKIA|a7s_sk_|cfat_|BEGIN [A-Z ]*PRIVATE KEY|client_secret|x-api-key)' --exclude-dir=.git --exclude-dir=.github .; then
+            echo 'secret pattern found' >&2
+            exit 1
+          fi
+          echo 'no secret patterns'

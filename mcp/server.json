@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
+  "name": "io.github.kingdom7594/apptira",
+  "description": "Read-only AppTira Market Pulse tools for breakout apps and AI tools with evidence/inference labels",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/kingdom7594/apptira-skills",
+    "source": "github"
+  },
+  "website_url": "https://apptira.com/agent.md",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://apptira.com/mcp"
+    }
+  ]
+}
