@@ -112,9 +112,10 @@ Each item includes at least `id`, `entity_name`, `category`, `platform`, `observ
 
 ### `data_status` semantics
 
-- `live` — items are real published entries (approved/corrected review status) or static public pages / methodology.
-- `empty` — no published entries match; `items` is `[]`. Agents must report that no published data matches and must not substitute sample entries or invent numbers.
-- `sample` — **never returned by MCP tools**. It exists only on the legacy `GET /api/v1/pulse` endpoint (`sample: true`, `note: "示例数据（非真实抓取）"`); expose that note verbatim if you use that endpoint.
+- Pulse data tools (`list_pulse`, `search_pulse`, `get_entity`) only return published entries (approved/corrected review status): `live` when matching published entries exist; otherwise `empty` with `items: []`. They never return `sample` entries.
+- Static public tools (`search_pages`, `get_methodology`) serve existing public pages/methodology: `live` when their catalog/content exists; `empty` only when the catalog/result is empty (for example a `search_pages` query with no matching page).
+- `sample` is never returned by MCP tools. It exists only on the legacy `GET /api/v1/pulse` endpoint (`sample: true`, `note: "示例数据（非真实抓取）"`); expose that note verbatim if you use that endpoint.
+- **Response size and truncation**: each `tools/call` response body (including both text and structured content copies) is capped at 64KB; individual items are capped at 8KB (summary/evidence/inference lengths, history points <= 200, `get_entity` matches <= 10). When trailing items are trimmed, the envelope includes `truncated: true` and a `note`, and `citations` is rebuilt from the remaining items only. If all items are trimmed, the response returns `data_status: "empty"`, `truncated: true`, `items: []` and a `note` instead of `live` with an empty list. Narrow the query or reduce `limit` to retrieve complete items.
 
 ### Transport, rate limits and errors
 

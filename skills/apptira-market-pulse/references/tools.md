@@ -23,7 +23,9 @@ Every tool result text JSON and `structuredContent` contains:
 }
 ```
 
-`sample` is never returned by MCP tools; the legacy `GET /api/v1/pulse` endpoint keeps `sample: true` and `note: "示例数据（非真实抓取）"`. MCP returns `data_status: "empty"` with `items: []` when no published entries match.
+`sample` is never returned by MCP tools; the legacy `GET /api/v1/pulse` endpoint keeps `sample: true` and `note: "示例数据（非真实抓取）"`. Pulse data tools (`list_pulse`, `search_pulse`, `get_entity`) return `data_status: "empty"` with `items: []` when no published entries match; static tools (`search_pages`, `get_methodology`) return `live` when their catalog/content exists and `empty` only when the catalog/result is empty.
+
+Final `tools/call` response body (text + structuredContent copies) is capped at 64KB and each item at 8KB (history <= 200 points; `get_entity` matches <= 10). Trimmed responses set `truncated: true` and a `note`, rebuild `citations` from remaining items, and return `data_status: "empty"` + `truncated: true` + note if all items were trimmed.
 
 Each item includes: `id`, `entity_name`, `category`, `platform`, `observed_at`, `metrics`, `evidence_label` (`证据` | `推断` | `数据不足`), `source_url`, `page_url`, `summary`. Pulse items also include `slug`, `title`, `anomaly_date`, `labels`. Entity results add `history`, `evidence`, `inferences`.
 

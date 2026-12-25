@@ -36,9 +36,10 @@ Each item includes at least `id`, `entity_name`, `category`, `platform`, `observ
 
 ## Data status
 
-- `live` — items are real published entries (approved/corrected) or static public pages/methodology.
-- `empty` — no matching published data; `items` is `[]`. Tell the user no published data matches; never substitute sample entries or invented numbers. MCP tools never return `sample` items.
+- `live` — pulse tools (`list_pulse`, `search_pulse`, `get_entity`) returned real published entries (approved/corrected); static tools (`search_pages`, `get_methodology`) serve existing public pages/methodology.
+- `empty` — no matching published data/result; `items` is `[]`. Tell the user no data matches; never substitute sample entries or invented numbers. MCP tools never return `sample` items.
 - `sample` — only the legacy `GET /api/v1/pulse` endpoint returns `sample: true` with `note: "示例数据（非真实抓取）"`. If you use it, surface that note verbatim and treat entries as illustrative, not live evidence.
+- Truncation — if `truncated: true`, items/citations were trimmed to fit the 64KB response cap; if `data_status` is `empty` with `truncated: true`, all items were trimmed — narrow the query or lower `limit`.
 
 ## Rules
 
